@@ -2,7 +2,9 @@
    SMARTPARKPRO - BACKEND INTEGRATED JAVASCRIPT (FIXED)
    ================================ */
 
-const API = "http://localhost:5001/api";
+//const API = "http://localhost:5001/api";
+const API = "https://smartparkpro.onrender.com/api";
+
 let MAP = null;
 let MARKERS = [];
 let SELECTED = null;
