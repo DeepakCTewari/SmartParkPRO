@@ -1,0 +1,137 @@
+[
+  {
+    "id": 1,
+    "name": "Central Plaza Parking",
+    "location": "Rajpur Road, Dehradun",
+    "address": "Pacific Mall, Rajpur Road, Dehradun, Uttarakhand 248001",
+    "latitude": 30.3255,
+    "longitude": 78.0436,
+    "price_per_hour": 50,
+    "available_slots": 45,
+    "total_slots": 60,
+    "rating": 4.8,
+    "reviews": 324,
+    "features": [
+      "24/7 Security",
+      "CCTV",
+      "EV Charging",
+      "Covered"
+    ],
+    "peakHours": [
+      9,
+      10,
+      11,
+      17,
+      18,
+      19
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Mall Road Premium Parking",
+    "location": "Mall Road, Mussoorie",
+    "address": "Near Library Point, Mall Road, Mussoorie, Uttarakhand 248179",
+    "latitude": 30.4543,
+    "longitude": 78.0736,
+    "price_per_hour": 40,
+    "available_slots": 28,
+    "total_slots": 50,
+    "rating": 4.6,
+    "reviews": 256,
+    "features": [
+      "Security",
+      "CCTV",
+      "Restrooms"
+    ],
+    "peakHours": [
+      10,
+      11,
+      12,
+      15,
+      16,
+      17
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Station Parking Hub",
+    "location": "Railway Station Road, Dehradun",
+    "address": "Near Dehradun Railway Station, Dehradun, Uttarakhand 248001",
+    "latitude": 30.3165,
+    "longitude": 78.0322,
+    "price_per_hour": 30,
+    "available_slots": 62,
+    "total_slots": 80,
+    "rating": 4.9,
+    "reviews": 412,
+    "features": [
+      "24/7 Security",
+      "CCTV",
+      "Wheelchair Access",
+      "Budget"
+    ],
+    "peakHours": [
+      7,
+      8,
+      9,
+      17,
+      18,
+      19
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Clock Tower Parking",
+    "location": "Clock Tower, Dehradun",
+    "address": "Paltan Bazaar, Clock Tower, Dehradun, Uttarakhand 248001",
+    "latitude": 30.3265,
+    "longitude": 78.0345,
+    "price_per_hour": 45,
+    "available_slots": 35,
+    "total_slots": 50,
+    "rating": 4.7,
+    "reviews": 189,
+    "features": [
+      "CCTV",
+      "Covered",
+      "Card Payment"
+    ],
+    "peakHours": [
+      10,
+      11,
+      12,
+      14,
+      15,
+      16
+    ]
+  },
+  {
+    "id": 5,
+    "name": "IT Park Premium",
+    "location": "IT Park, Sahastradhara Road",
+    "address": "IT Park, Sahastradhara Road, Dehradun, Uttarakhand 248013",
+    "latitude": 30.3555,
+    "longitude": 78.0556,
+    "price_per_hour": 60,
+    "available_slots": 52,
+    "total_slots": 70,
+    "rating": 4.9,
+    "reviews": 445,
+    "features": [
+      "24/7 Security",
+      "CCTV",
+      "EV Charging",
+      "Premium",
+      "App Control"
+    ],
+    "peakHours": [
+      9,
+      10,
+      11,
+      17,
+      18,
+      19,
+      20
+    ]
+  }
+]

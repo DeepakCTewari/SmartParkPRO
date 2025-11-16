@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartParkPro — Premium Parking Experience</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAV -->
+<header class="nav">
+  <div class="brand">
+    <div class="logo"></div>
+    <span class="title">SmartParkPro</span>
+  </div>
+  <div class="nav-actions">
+    <a href="#features" class="nav-link">Features</a>
+    <a href="#mapSection" class="nav-link">Find Parking</a>
+    <a href="#howItWorks" class="nav-link">How It Works</a>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark Mode">🌙</button>
+    <div class="user-menu" id="userMenu">
+      <div class="user-avatar" onclick="toggleDropdown()" id="userAvatar">?</div>
+      <div class="dropdown" id="userDropdown">
+        <div class="dropdown-item" onclick="showProfile()">👤 My Profile</div>
+        <div class="dropdown-item" onclick="showBookings()">📋 My Bookings</div>
+        <div class="dropdown-item" onclick="showFavorites()">❤️ Favorites</div>
+        <div class="dropdown-item" onclick="showWallet()">💳 Wallet</div>
+        <div class="dropdown-item" onclick="showVehicles()">🚗 My Vehicles</div>
+        <div class="dropdown-item" onclick="showAnalytics()">📊 Analytics</div>
+        <div class="dropdown-item" onclick="showMembership()">🎟️ Membership</div>
+        <div class="dropdown-item" onclick="showAddParking()">➕ Add Parking</div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item" onclick="logout()">🚪 Logout</div>
+      </div>
+    </div>
+    <button class="btn-nav" onclick="showAuthModal('login')" id="loginBtn">Login</button>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <h1>Find Premium Parking in Seconds</h1>
+    <p>Discover available parking spots with real-time availability, seamless booking, and instant navigation. Smart parking made simple.</p>
+    <div class="search-box">
+      <input id="searchInput" placeholder="Search location... (e.g. Rajpur Road, Mall Road, Mussoorie)">
+      <button onclick="performSearch()" class="btn-primary">🔍 Search Now</button>
+    </div>
+  </div>
+  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cdefs%3E%3ClinearGradient id='grad1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23667eea;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%234ab0ff;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect fill='url(%23grad1)' width='400' height='400' rx='40'/%3E%3Cg opacity='0.9'%3E%3Crect x='100' y='100' width='200' height='180' rx='20' fill='%23fff' opacity='0.3'/%3E%3Crect x='130' y='130' width='140' height='120' rx='15' fill='%23fff' opacity='0.5'/%3E%3Ccircle cx='200' cy='320' r='40' fill='%23fff' opacity='0.4'/%3E%3Cpath d='M 150 190 L 200 140 L 250 190' stroke='%23fff' stroke-width='12' fill='none' stroke-linecap='round' opacity='0.6'/%3E%3C/g%3E%3Ctext x='200' y='210' font-family='Arial' font-size='60' font-weight='bold' fill='%23fff' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E" class="hero-img" alt="Smart Parking">
+</section>
+
+<!-- STATS -->
+<section class="stats">
+  <div class="stat-card">
+    <div class="stat-icon">🅿️</div>
+    <div class="stat-number">500+</div>
+    <div class="stat-label">Parking Locations</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">⚡</div>
+    <div class="stat-number">50K+</div>
+    <div class="stat-label">Happy Customers</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">⭐</div>
+    <div class="stat-number">4.9/5</div>
+    <div class="stat-label">Average Rating</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">💰</div>
+    <div class="stat-number">₹30</div>
+    <div class="stat-label">Starting Price/hr</div>
+  </div>
+</section>
+
+<!-- MAP + FLOATING CARDS -->
+<section id="mapSection">
+  <div class="section-header">
+    <h2>Explore Nearby Parking</h2>
+    <p>Real-time availability across premium locations</p>
+  </div>
+  
+  <div class="filters-container">
+    <button class="filter-btn active" onclick="filterParking('all')">All Parking</button>
+    <button class="filter-btn" onclick="filterParking('available')">Available Now</button>
+    <button class="filter-btn" onclick="filterParking('cheap')">Budget Friendly</button>
+    <button class="filter-btn" onclick="filterParking('premium')">Premium</button>
+  </div>
+
+  <div style="position: relative;">
+    <div id="map"></div>
+    <div id="cardsContainer" class="cards-overlay"></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS SECTION -->
+<section id="howItWorks" style="padding: 4rem 3rem; background: linear-gradient(135deg, #f9fafb 0%, #ffffff 100%);">
+  <div class="section-header">
+    <h2>How SmartParkPro Works</h2>
+    <p>Book your parking spot in just 3 simple steps</p>
+  </div>
+  
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto; margin-top: 3rem;">
+    <div style="text-align: center; padding: 2rem; background: white; border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 2px solid var(--border);">
+      <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; margin: 0 auto 1.5rem; color: white; font-weight: bold;">1</div>
+      <h3 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem; color: var(--text);">🔍 Search & Find</h3>
+      <p style="color: var(--text-muted); line-height: 1.6;">Enter your location or enable GPS to find nearby parking spots with real-time availability</p>
+    </div>
+    
+    <div style="text-align: center; padding: 2rem; background: white; border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 2px solid var(--border);">
+      <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #4ab0ff, #0b6ef6); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; margin: 0 auto 1.5rem; color: white; font-weight: bold;">2</div>
+      <h3 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem; color: var(--text);">📋 Book & Pay</h3>
+      <p style="color: var(--text-muted); line-height: 1.6;">Select your parking spot, choose duration, enter vehicle details and complete secure payment</p>
+    </div>
+    
+    <div style="text-align: center; padding: 2rem; background: white; border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 2px solid var(--border);">
+      <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #10b981, #06b6d4); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; margin: 0 auto 1.5rem; color: white; font-weight: bold;">3</div>
+      <h3 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem; color: var(--text);">🎫 Park & Go</h3>
+      <p style="color: var(--text-muted); line-height: 1.6;">Show your QR code ticket at the entrance, park your vehicle and enjoy hassle-free parking</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES SECTION -->
+<section id="features" style="padding: 4rem 3rem; background: var(--bg-gradient); color: white;">
+  <div class="section-header">
+    <h2 style="color: white;">Why Choose SmartParkPro?</h2>
+    <p style="color: rgba(255, 255, 255, 0.9);">Premium features designed for modern parking needs</p>
+  </div>
+  
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto; margin-top: 3rem;">
+    <div style="padding: 2rem; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border-radius: var(--radius); border: 1px solid rgba(255, 255, 255, 0.2);">
+      <div style="font-size: 3rem; margin-bottom: 1rem;">⚡</div>
+      <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.75rem;">Instant Booking</h3>
+      <p style="opacity: 0.9; line-height: 1.6;">Book your parking spot in seconds with our lightning-fast booking system</p>
+    </div>
+    
+    <div style="padding: 2rem; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border-radius: var(--radius); border: 1px solid rgba(255, 255, 255, 0.2);">
+      <div style="font-size: 3rem; margin-bottom: 1rem;">📱</div>
+      <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.75rem;">Digital Tickets</h3>
+      <p style="opacity: 0.9; line-height: 1.6;">QR code tickets on your phone - no paper, no hassle, completely contactless</p>
+    </div>
+    
+    <div style="padding: 2rem; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border-radius: var(--radius); border: 1px solid rgba(255, 255, 255, 0.2);">
+      <div style="font-size: 3rem; margin-bottom: 1rem;">🔒</div>
+      <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.75rem;">Secure Payment</h3>
+      <p style="opacity: 0.9; line-height: 1.6;">Bank-grade encryption for all transactions ensuring your safety</p>
+    </div>
+    
+    <div style="padding: 2rem; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border-radius: var(--radius); border: 1px solid rgba(255, 255, 255, 0.2);">
+      <div style="font-size: 3rem; margin-bottom: 1rem;">📊</div>
+      <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.75rem;">AI Predictions</h3>
+      <p style="opacity: 0.9; line-height: 1.6;">Smart algorithms predict peak hours to help you plan better</p>
+    </div>
+    
+    <div style="padding: 2rem; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border-radius: var(--radius); border: 1px solid rgba(255, 255, 255, 0.2);">
+      <div style="font-size: 3rem; margin-bottom: 1rem;">⭐</div>
+      <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.75rem;">Save Favorites</h3>
+      <p style="opacity: 0.9; line-height: 1.6;">Mark your frequently used parking spots for quick access</p>
+    </div>
+    
+    <div style="padding: 2rem; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border-radius: var(--radius); border: 1px solid rgba(255, 255, 255, 0.2);">
+      <div style="font-size: 3rem; margin-bottom: 1rem;">🔄</div>
+      <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.75rem;">Flexible Booking</h3>
+      <p style="opacity: 0.9; line-height: 1.6;">Extend or cancel bookings anytime with just a few taps</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS SECTION -->
+<section style="padding: 4rem 3rem; background: white;">
+  <div class="section-header">
+    <h2>What Our Users Say</h2>
+    <p>Join thousands of happy parkers across the city</p>
+  </div>
+  
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto; margin-top: 3rem;">
+    <div style="padding: 2rem; background: linear-gradient(135deg, #f9fafb, #ffffff); border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 2px solid var(--border);">
+      <div style="color: #fbbf24; font-size: 1.5rem; margin-bottom: 1rem;">⭐⭐⭐⭐⭐</div>
+      <p style="color: var(--text); line-height: 1.6; margin-bottom: 1.5rem; font-style: italic;">"SmartParkPro has made my daily commute so much easier! No more circling around looking for parking. The QR code system is genius!"</p>
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.2rem;">RK</div>
+        <div>
+          <div style="font-weight: 700; color: var(--text);">Rajesh Kumar</div>
+          <div style="font-size: 0.9rem; color: var(--text-muted);">Software Engineer</div>
+        </div>
+      </div>
+    </div>
+    
+    <div style="padding: 2rem; background: linear-gradient(135deg, #f9fafb, #ffffff); border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 2px solid var(--border);">
+      <div style="color: #fbbf24; font-size: 1.5rem; margin-bottom: 1rem;">⭐⭐⭐⭐⭐</div>
+      <p style="color: var(--text); line-height: 1.6; margin-bottom: 1.5rem; font-style: italic;">"The peak hour predictions are incredibly accurate! Saved me so much time and money. Highly recommend this app to everyone."</p>
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #4ab0ff, #0b6ef6); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.2rem;">PS</div>
+        <div>
+          <div style="font-weight: 700; color: var(--text);">Priya Sharma</div>
+          <div style="font-size: 0.9rem; color: var(--text-muted);">Business Owner</div>
+        </div>
+      </div>
+    </div>
+    
+    <div style="padding: 2rem; background: linear-gradient(135deg, #f9fafb, #ffffff); border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 2px solid var(--border);">
+      <div style="color: #fbbf24; font-size: 1.5rem; margin-bottom: 1rem;">⭐⭐⭐⭐⭐</div>
+      <p style="color: var(--text); line-height: 1.6; margin-bottom: 1.5rem; font-style: italic;">"Best parking app I've ever used! The interface is clean, booking is instant, and customer support is amazing. 5 stars!"</p>
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #10b981, #06b6d4); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.2rem;">AM</div>
+        <div>
+          <div style="font-weight: 700; color: var(--text);">Amit Mehta</div>
+          <div style="font-size: 0.9rem; color: var(--text-muted);">Doctor</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer style="padding: 3rem; background: #1a1a1a; color: white; text-align: center;">
+  <div style="max-width: 1200px; margin: 0 auto;">
+    <div style="display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 2rem;">
+      <div style="width: 50px; height: 50px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: white; font-weight: 900;">P</div>
+      <span style="font-size: 1.5rem; font-weight: 800;">SmartParkPro</span>
+    </div>
+    <p style="margin-bottom: 2rem; opacity: 0.8;">Smart Parking Solutions for Modern Cities</p>
+    <div style="display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem;">
+      <a href="#" style="color: white; text-decoration: none; opacity: 0.8; transition: opacity 0.3s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'">About Us</a>
+      <a href="#" style="color: white; text-decoration: none; opacity: 0.8; transition: opacity 0.3s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'">Contact</a>
+      <a href="#" style="color: white; text-decoration: none; opacity: 0.8; transition: opacity 0.3s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'">Privacy Policy</a>
+      <a href="#" style="color: white; text-decoration: none; opacity: 0.8; transition: opacity 0.3s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'">Terms of Service</a>
+    </div>
+    <p style="opacity: 0.6; font-size: 0.9rem;">© 2024 SmartParkPro. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- PARKING DETAIL PANEL -->
+<div id="panelOverlay" class="panel-overlay" onclick="closePanel()"></div>
+<div id="detailPanel" class="panel">
+  <button class="close-panel" onclick="closePanel()">✕</button>
+  <div class="panel-header"></div>
+  <div class="panel-content">
+    <div id="detailGallery" class="gallery">
+      <div class="gallery-badge">✓ Available</div>
+    </div>
+    
+    <h2 id="detailName"></h2>
+    <p id="detailLocation"></p>
+    
+    <div class="detail-rating">
+      <div class="rating-stars">
+        <span>⭐⭐⭐⭐⭐</span>
+      </div>
+      <span class="rating-number">4.8</span>
+      <span class="rating-count">(324 reviews)</span>
+    </div>
+    
+    <div id="detailFeatures" class="features">
+      <div class="feature-tag">🔒 24/7 Security</div>
+      <div class="feature-tag">📹 CCTV Monitored</div>
+      <div class="feature-tag">⚡ EV Charging</div>
+      <div class="feature-tag">🚻 Restrooms</div>
+      <div class="feature-tag">♿ Wheelchair Access</div>
+      <div class="feature-tag">🌧️ Covered Parking</div>
+      <div class="feature-tag">💳 Card Payment</div>
+      <div class="feature-tag">📱 App Control</div>
+    </div>
+    
+    <div class="booking-box">
+      <div class="price-box">₹<span id="detailPrice"></span></div>
+
+      <label>🚗 Vehicle Type</label>
+      <select id="vehicleType" onchange="updateTotal()">
+        <option value="car">Car (4-Wheeler)</option>
+        <option value="bike">Bike (2-Wheeler)</option>
+        <option value="suv">SUV / Large Vehicle</option>
+      </select>
+
+      <label>🔢 Vehicle Number</label>
+      <input id="vehicleNumber" placeholder="MH12AB1234" maxlength="10" style="text-transform: uppercase;">
+
+      <label>⏱️ Duration (Hours)</label>
+      <input id="bookingHours" type="number" min="1" max="24" value="1" onchange="updateTotal()">
+
+      <div class="total">Total: ₹<span id="totalAmount"></span></div>
+
+      <button onclick="bookNow()" class="btn-primary full">💳 Pay & Book Now</button>
+      <button onclick="navigateNow()" class="btn-ghost full">🧭 Navigate to Location</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="spinner-container">
+    <div class="spinner"></div>
+    <div class="loading-text">Loading parking data...</div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div id="notification" class="notification">
+  <div class="notification-icon">✓</div>
+  <div class="notification-content">
+    <div class="notification-title">Success!</div>
+    <div class="notification-message">Your parking has been booked.</div>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div id="paymentModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>💳 Choose Payment Method</h2>
+      <p>Select how you want to pay</p>
+    </div>
+    <div class="modal-body">
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <div style="font-size: 2.5rem; font-weight: 900; color: var(--primary); margin-bottom: 0.5rem;">
+          ₹<span id="paymentTotal">0</span>
+        </div>
+        <div style="color: var(--text-muted); font-size: 0.9rem;" id="paymentDetails"></div>
+      </div>
+      
+      <!-- Wallet Balance Display -->
+      <div class="wallet-balance-display">
+        <div class="balance-label">Your Wallet Balance</div>
+        <div class="balance-amount">₹<span id="paymentWalletBalance">0</span></div>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1rem;">
+        <div class="payment-option-card" onclick="selectBookingPaymentMethod('wallet')" id="walletPaymentCard">
+          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">💳</div>
+          <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 0.3rem;">Wallet</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);">Pay from wallet</div>
+        </div>
+        
+        <div class="payment-option-card" onclick="selectBookingPaymentMethod('upi')" id="upiPaymentCard">
+          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📱</div>
+          <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 0.3rem;">UPI</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);">Scan QR to pay</div>
+        </div>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+        <div class="payment-option-card" onclick="selectBookingPaymentMethod('card')" id="cardPaymentCard">
+          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">💳</div>
+          <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 0.3rem;">Card</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);">Debit/Credit card</div>
+        </div>
+        
+        <div class="payment-option-card" onclick="selectBookingPaymentMethod('cash')" id="cashPaymentCard">
+          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">💵</div>
+          <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 0.3rem;">Cash</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);">Pay at counter</div>
+        </div>
+      </div>
+      
+      <div id="upiSection" style="display: none; margin-top: 2rem;">
+        <div style="text-align: center;">
+          <h3 style="margin-bottom: 1rem; color: var(--text);">Scan QR to Pay</h3>
+          <div class="qr-container">
+            <div class="qr-code" id="upiQrCode"></div>
+            <p style="margin-top: 1rem; color: var(--text-muted); font-size: 0.9rem;">
+              UPI ID: <strong>smartparkpro@upi</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      <div id="cardSection" style="display: none; margin-top: 2rem;">
+        <div class="form-group">
+          <label>Card Number</label>
+          <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label>Expiry Date</label>
+            <input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5">
+          </div>
+          <div class="form-group">
+            <label>CVV</label>
+            <input type="password" id="cardCvv" placeholder="123" maxlength="3">
+          </div>
+        </div>
+      </div>
+      
+      <div id="cashSection" style="display: none; margin-top: 2rem;">
+        <div style="text-align: center; padding: 2rem; background: rgba(245, 158, 11, 0.1); border-radius: var(--radius); border: 2px dashed var(--warning);">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">💵</div>
+          <h3 style="color: var(--text); margin-bottom: 0.5rem;">Pay at Counter</h3>
+          <p style="color: var(--text-muted);">Show your booking confirmation at the parking entrance and pay in cash</p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal primary" id="confirmPaymentBtn" onclick="processBookingPayment()" style="display: none;">
+        Confirm & Book
+      </button>
+      <button class="btn-modal secondary" onclick="closePaymentModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- QR CODE MODAL -->
+<div id="qrModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>🎫 Your Booking Ticket</h2>
+      <p>Show this QR code at the parking entrance</p>
+    </div>
+    <div class="modal-body">
+      <div class="qr-container">
+        <div class="qr-code" id="qrCodeImage"></div>
+        <h3 id="qrParkingName"></h3>
+        <p id="qrBookingDetails"></p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal primary" onclick="downloadQR()">📥 Download QR</button>
+      <button class="btn-modal secondary" onclick="closeQRModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="authModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="authTitle">Welcome Back</h2>
+      <p id="authSubtitle">Login to access your bookings</p>
+    </div>
+    <div class="modal-body">
+      <form id="authForm" onsubmit="handleAuth(event)">
+        <div class="form-group" id="nameGroup" style="display: none;">
+          <label>Full Name</label>
+          <input type="text" id="authName" placeholder="Enter your name">
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="authEmail" placeholder="your@email.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="authPassword" placeholder="Enter password" required>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal primary" onclick="handleAuth(event)">
+        <span id="authBtnText">Login</span>
+      </button>
+      <button class="btn-modal secondary" onclick="closeAuthModal()">Cancel</button>
+      <div class="modal-toggle">
+        <span id="toggleText">Don't have an account?</span>
+        <a onclick="toggleAuthMode()">Sign up</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKINGS PANEL -->
+<div id="bookingsOverlay" class="panel-overlay" onclick="closeBookingsPanel()"></div>
+<div id="bookingsPanel" class="panel">
+  <button class="close-panel" onclick="closeBookingsPanel()">✕</button>
+  <div class="panel-header">
+    <h2>My Bookings</h2>
+  </div>
+  <div class="panel-content">
+    <div id="bookingsList" class="bookings-grid"></div>
+  </div>
+</div>
+
+<!-- PROFILE PANEL -->
+<div id="profileOverlay" class="panel-overlay" onclick="closeProfilePanel()"></div>
+<div id="profilePanel" class="panel">
+  <button class="close-panel" onclick="closeProfilePanel()">✕</button>
+  <div class="panel-content">
+    <div class="profile-header">
+      <div class="profile-avatar" id="profileAvatar">U</div>
+      <h2 id="profileName">User Name</h2>
+      <p id="profileEmail">user@email.com</p>
+    </div>
+    <div class="profile-info">
+      <div class="info-item">
+        <label>Total Bookings</label>
+        <div class="value" id="totalBookings">0</div>
+      </div>
+      <div class="info-item">
+        <label>Active Bookings</label>
+        <div class="value" id="activeBookings">0</div>
+      </div>
+      <div class="info-item">
+        <label>Favorite Locations</label>
+        <div class="value" id="favCount">0</div>
+      </div>
+      <div class="info-item">
+        <label>Member Since</label>
+        <div class="value" id="memberSince">2024</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FAVORITES PANEL -->
+<div id="favoritesOverlay" class="panel-overlay" onclick="closeFavoritesPanel()"></div>
+<div id="favoritesPanel" class="panel">
+  <button class="close-panel" onclick="closeFavoritesPanel()">✕</button>
+  <div class="panel-header">
+    <h2>❤️ Favorite Parking</h2>
+  </div>
+  <div class="panel-content">
+    <div id="favoritesList"></div>
+  </div>
+</div>
+
+<!-- QR CODE MODAL -->
+<div id="qrModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>🎫 Your Booking Ticket</h2>
+      <p>Show this QR code at the parking entrance</p>
+    </div>
+    <div class="modal-body">
+      <div class="qr-container">
+        <div class="qr-code" id="qrCodeImage"></div>
+        <h3 id="qrParkingName"></h3>
+        <p id="qrBookingDetails"></p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal primary" onclick="downloadQR()">📥 Download QR</button>
+      <button class="btn-modal secondary" onclick="closeQRModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD PARKING PANEL -->
+<div id="addParkingOverlay" class="panel-overlay" onclick="closeAddParkingPanel()"></div>
+<div id="addParkingPanel" class="panel">
+  <button class="close-panel" onclick="closeAddParkingPanel()">✕</button>
+  <div class="panel-header">
+    <h2>➕ Add New Parking</h2>
+  </div>
+  <div class="panel-content">
+    <p style="color: var(--text-muted); margin-bottom: 2rem; text-align: center;">List your parking space and start earning today!</p>
+    
+    <form id="addParkingForm" onsubmit="submitNewParking(event)">
+      <div class="form-group">
+        <label>Parking Name</label>
+        <input type="text" id="newParkingName" placeholder="e.g. Downtown Plaza Parking" required>
+      </div>
+      
+      <div class="form-group">
+        <label>Location</label>
+        <input type="text" id="newParkingLocation" placeholder="e.g. Mall Road, Dehradun" required>
+      </div>
+      
+      <div class="form-group">
+        <label>Full Address</label>
+        <input type="text" id="newParkingAddress" placeholder="Complete address with pincode" required>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-group">
+          <label>Latitude</label>
+          <input type="number" step="0.0001" id="newParkingLat" placeholder="30.3165" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Longitude</label>
+          <input type="number" step="0.0001" id="newParkingLng" placeholder="78.0322" required>
+        </div>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-group">
+          <label>Price per Hour (₹)</label>
+          <input type="number" id="newParkingPrice" placeholder="50" min="10" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Total Slots</label>
+          <input type="number" id="newParkingSlots" placeholder="60" min="1" required>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Features (comma-separated)</label>
+        <input type="text" id="newParkingFeatures" placeholder="24/7 Security, CCTV, EV Charging">
+      </div>
+      
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="newParkingDesc" rows="3" style="width: 100%; padding: 14px 16px; border: 2px solid var(--border); border-radius: var(--radius-sm); font-size: 1rem; font-family: inherit; resize: vertical;" placeholder="Brief description of your parking facility"></textarea>
+      </div>
+      
+      <button type="submit" class="btn-primary full" style="margin-top: 1rem;">➕ Add Parking Spot</button>
+    </form>
+  </div>
+</div>
+
+<!-- WALLET PANEL -->
+<div id="walletOverlay" class="panel-overlay" onclick="closeWalletPanel()"></div>
+<div id="walletPanel" class="panel">
+  <button class="close-panel" onclick="closeWalletPanel()">✕</button>
+  <div class="panel-header">
+    <h2>💳 My Wallet</h2>
+  </div>
+  <div class="panel-content">
+    <div class="wallet-card">
+      <div class="wallet-balance">Available Balance</div>
+      <div class="wallet-amount">₹<span id="walletBalance">0</span></div>
+      <div class="wallet-actions">
+        <button class="wallet-btn" onclick="showAddMoney()">➕ Add Money</button>
+        <button class="wallet-btn" onclick="showTransactions()">📜 Transactions</button>
+      </div>
+    </div>
+    
+    <div id="addMoneySection" style="display: none;">
+      <h3 style="margin-bottom: 1rem; color: var(--text);">Add Money to Wallet</h3>
+      <div class="form-group">
+        <label>Amount (₹)</label>
+        <input type="number" id="addMoneyAmount" placeholder="500" min="100" step="100">
+      </div>
+      
+      <h4 style="margin: 1.5rem 0 1rem; color: var(--text);">Select Payment Method</h4>
+      <div class="payment-methods">
+        <div class="payment-method" onclick="selectPaymentMethod('upi')">
+          <div class="payment-method-icon">📱</div>
+          <div style="font-weight: 600;">UPI</div>
+        </div>
+        <div class="payment-method" onclick="selectPaymentMethod('card')">
+          <div class="payment-method-icon">💳</div>
+          <div style="font-weight: 600;">Card</div>
+        </div>
+        <div class="payment-method" onclick="selectPaymentMethod('netbanking')">
+          <div class="payment-method-icon">🏦</div>
+          <div style="font-weight: 600;">Net Banking</div>
+        </div>
+      </div>
+      
+      <button onclick="processAddMoney()" class="btn-primary full" style="margin-top: 1rem;">💰 Add to Wallet</button>
+      <button onclick="hideAddMoney()" class="btn-ghost full">Cancel</button>
+    </div>
+    
+    <div id="transactionsSection">
+      <h3 style="margin: 2rem 0 1rem; color: var(--text);">Recent Transactions</h3>
+      <div id="transactionsList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- VEHICLES PANEL -->
+<div id="vehiclesOverlay" class="panel-overlay" onclick="closeVehiclesPanel()"></div>
+<div id="vehiclesPanel" class="panel">
+  <button class="close-panel" onclick="closeVehiclesPanel()">✕</button>
+  <div class="panel-header">
+    <h2>🚗 My Vehicles</h2>
+  </div>
+  <div class="panel-content">
+    <button onclick="showAddVehicle()" class="btn-primary full" style="margin-bottom: 2rem;">➕ Add New Vehicle</button>
+    
+    <div id="addVehicleSection" style="display: none; margin-bottom: 2rem;">
+      <h3 style="margin-bottom: 1rem; color: var(--text);">Add New Vehicle</h3>
+      <div class="form-group">
+        <label>Vehicle Number</label>
+        <input type="text" id="newVehicleNumber" placeholder="MH12AB1234" maxlength="10" style="text-transform: uppercase;">
+      </div>
+      <div class="form-group">
+        <label>Vehicle Type</label>
+        <select id="newVehicleType" style="width: 100%; padding: 14px 16px; border: 2px solid var(--border); border-radius: var(--radius-sm); font-size: 1rem; font-family: inherit;">
+          <option value="car">Car (4-Wheeler)</option>
+          <option value="bike">Bike (2-Wheeler)</option>
+          <option value="suv">SUV / Large Vehicle</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Vehicle Name (Optional)</label>
+        <input type="text" id="newVehicleName" placeholder="e.g. My Honda City">
+      </div>
+      <button onclick="addNewVehicle()" class="btn-primary full">Add Vehicle</button>
+      <button onclick="hideAddVehicle()" class="btn-ghost full">Cancel</button>
+    </div>
+    
+    <div id="vehiclesList"></div>
+  </div>
+</div>
+
+<!-- ANALYTICS PANEL -->
+<div id="analyticsOverlay" class="panel-overlay" onclick="closeAnalyticsPanel()"></div>
+<div id="analyticsPanel" class="panel">
+  <button class="close-panel" onclick="closeAnalyticsPanel()">✕</button>
+  <div class="panel-header">
+    <h2>📊 My Analytics</h2>
+  </div>
+  <div class="panel-content">
+    <div class="analytics-grid">
+      <div class="analytics-card">
+        <div class="analytics-icon blue">💰</div>
+        <div class="analytics-value">₹<span id="totalSpent">0</span></div>
+        <div class="analytics-label">Total Spent</div>
+      </div>
+      
+      <div class="analytics-card">
+        <div class="analytics-icon green">🅿️</div>
+        <div class="analytics-value"><span id="totalBookingsCount">0</span></div>
+        <div class="analytics-label">Total Bookings</div>
+      </div>
+      
+      <div class="analytics-card">
+        <div class="analytics-icon orange">⏱️</div>
+        <div class="analytics-value"><span id="totalHours">0</span>h</div>
+        <div class="analytics-label">Total Hours Parked</div>
+      </div>
+      
+      <div class="analytics-card">
+        <div class="analytics-icon purple">🌍</div>
+        <div class="analytics-value"><span id="carbonSaved">0</span>kg</div>
+        <div class="analytics-label">CO₂ Saved</div>
+      </div>
+    </div>
+    
+    <div class="chart-container">
+      <h3 style="margin-bottom: 1.5rem; color: var(--text);">Monthly Spending Trend</h3>
+      <div id="monthlyChart"></div>
+    </div>
+    
+    <div class="chart-container">
+      <h3 style="margin-bottom: 1.5rem; color: var(--text);">Most Visited Locations</h3>
+      <div id="locationsChart"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MEMBERSHIP PANEL -->
+<div id="membershipOverlay" class="panel-overlay" onclick="closeMembershipPanel()"></div>
+<div id="membershipPanel" class="panel">
+  <button class="close-panel" onclick="closeMembershipPanel()">✕</button>
+  <div class="panel-header">
+    <h2>🎟️ Membership & Rewards</h2>
+  </div>
+  <div class="panel-content">
+    <div class="points-display">
+      <div class="points-header">
+        <div>
+          <div class="points-label">Your Loyalty Points</div>
+          <div class="points-value"><span id="loyaltyPoints">0</span> pts</div>
+        </div>
+        <div style="font-size: 3rem;">⭐</div>
+      </div>
+      <div class="points-bar">
+        <div class="points-bar-fill" id="pointsBarFill" style="width: 0%"></div>
+      </div>
+      <div style="margin-top: 0.5rem; font-size: 0.85rem; color: #78350f;">
+        <span id="pointsToNext">100</span> points to next reward
+      </div>
+    </div>
+    
+    <h3 style="margin: 2rem 0 1.5rem; color: var(--text); text-align: center;">Choose Your Plan</h3>
+    
+    <div class="membership-tiers">
+      <div class="tier-card">
+        <div class="tier-icon">🥉</div>
+        <div class="tier-name">Free</div>
+        <div class="tier-price">₹0</div>
+        <div class="tier-period">Forever Free</div>
+        <ul class="tier-benefits">
+          <li class="tier-benefit">Basic parking access</li>
+          <li class="tier-benefit">Standard support</li>
+          <li class="tier-benefit">5% cashback</li>
+          <li class="tier-benefit">1x points earning</li>
+        </ul>
+        <button class="btn-ghost full" disabled>Current Plan</button>
+      </div>
+      
+      <div class="tier-card featured">
+        <div class="tier-badge">POPULAR</div>
+        <div class="tier-icon">🥈</div>
+        <div class="tier-name">Silver</div>
+        <div class="tier-price">₹499</div>
+        <div class="tier-period">per month</div>
+        <ul class="tier-benefits">
+          <li class="tier-benefit">Priority parking access</li>
+          <li class="tier-benefit">24/7 priority support</li>
+          <li class="tier-benefit">15% cashback</li>
+          <li class="tier-benefit">2x points earning</li>
+          <li class="tier-benefit">Free cancellations</li>
+        </ul>
+        <button onclick="upgradeMembership('silver')" class="btn-primary full">Upgrade Now</button>
+      </div>
+      
+      <div class="tier-card">
+        <div class="tier-icon">🥇</div>
+        <div class="tier-name">Gold</div>
+        <div class="tier-price">₹999</div>
+        <div class="tier-period">per month</div>
+        <ul class="tier-benefits">
+          <li class="tier-benefit">VIP parking access</li>
+          <li class="tier-benefit">Dedicated support</li>
+          <li class="tier-benefit">25% cashback</li>
+          <li class="tier-benefit">3x points earning</li>
+          <li class="tier-benefit">Unlimited cancellations</li>
+          <li class="tier-benefit">Exclusive parking spots</li>
+        </ul>
+        <button onclick="upgradeMembership('gold')" class="btn-primary full">Upgrade Now</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="smartpark.js"></script>
+</body>
+</html>

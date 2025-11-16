@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "user_id": 1,
+    "number": "DL01AB1234",
+    "type": "car",
+    "name": "My Car",
+    "isActive": true,
+    "bookings": 5,
+    "totalSpent": 500,
+    "totalHours": 10,
+    "addedDate": "2024-01-01T00:00:00"
+  }
+]
