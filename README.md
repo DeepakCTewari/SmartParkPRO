@@ -1,25 +1,104 @@
+# SmartParkPro
 
-SmartParkPro — Full project (Flask + JSON backend) generated automatically.
+A lightweight full‑stack parking management system with a **Python backend** and **HTML/CSS/JS frontend**.
 
-How to run:
+---
 
-1) Backend:
-   cd backend
-   pip install flask flask_cors
-   python app.py
-   API runs at http://127.0.0.1:5000
+## 📁 Project Structure (From Your Screenshot)
 
-2) Frontend:
-   cd frontend
-   python -m http.server 8080
-   Open http://127.0.0.1:8080/index.html
+```
+SmartParkPro/
+│
+├── backend/
+│   ├── data/
+│   │   ├── bookings.json
+│   │   ├── favorites.json
+│   │   ├── parking.json
+│   │   ├── transactions.json
+│   │   ├── users.json
+│   │   ├── vehicles.json
+│   │   └── wallets.json
+│   │
+│   ├── app.py
+│   └── requirements.txt
+│
+├── frontend/
+│   ├── index.html
+│   ├── smartpark.js
+│   └── style.css
+│
+├── .gitignore
+└── README.md
+```
 
-Demo users:
- - admin / admin
- - demo / demo
+---
 
-Notes:
- - Replace placeholder qrcode lib with a full one if needed.
- - Add real images in frontend/images/ for better visuals.
- - For production use SQLite or a real DB.
+## 🚀 Overview
+
+SmartParkPro provides a minimal setup for handling parking data using a JSON‑based backend and a simple frontend interface.
+
+---
+
+## 🔥 Features
+
+### **Backend (Python)**
+
+* JSON‑based mock database
+* Bookings, Users, Parking, Wallets, Transactions, Vehicles, Favorites
+* Flask‑style or custom Python API (based on `app.py`)
+* Easy to extend into a real backend
+
+### **Frontend (HTML/CSS/JS)**
+
+* User interface in `index.html`
+* Logic handled by `smartpark.js`
+* Basic styling in `style.css`
+
+---
+
+## 🛠️ Installation & Setup
+
+### **1. Install Backend Requirements**
+
+```
+pip install -r backend/requirements.txt
+```
+
+### **2. Run Backend Server**
+
+```
+python backend/app.py
+```
+
+### **3. Run Frontend**
+
+Simply open:
+
+```
+frontend/index.html
+```
+
+Or use VS Code Live Server.
+
+---
+
+## 📦 Backend Data Files Explained
+
+| File              | Purpose                         |
+| ----------------- | ------------------------------- |
+| bookings.json     | Stores user bookings            |
+| favorites.json    | Saved favorite parking spots    |
+| parking.json      | Parking slot details            |
+| transactions.json | Wallet and booking transactions |
+| users.json        | Registered user data            |
+| vehicles.json     | User vehicles                   |
+| wallets.json      | Wallet balance & logs           |
+
+---
+
+## 🤝 Contributing
+
+PRs are welcome.
+
+---
 
