@@ -3,7 +3,10 @@
    ================================ */
 
 //const API = "http://localhost:5001/api";
-const API = "https://smartparkpro.onrender.com/api";
+const API = window.location.hostname === "localhost"
+  ? "http://127.0.0.1:5001/api"
+  : "https://smartparkpro.onrender.com/api";
+
 
 
 let MAP = null;
