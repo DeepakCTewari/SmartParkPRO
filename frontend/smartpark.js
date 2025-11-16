@@ -3,7 +3,7 @@
    ================================ */
 
 //const API = "http://localhost:5001/api";
-const API = "https://smartparkpro.onrender.com/api";
+const API = "https://smartparkpro.onrender.com";
 
 let MAP = null;
 let MARKERS = [];
